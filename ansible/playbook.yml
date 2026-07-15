@@ -1,0 +1,29 @@
+- name: Configure todo app server
+  hosts: servers
+  become: yes
+
+  tasks:
+    - name: Install required packages
+      apt:
+        name:
+          - docker.io
+          - docker-compose-v2
+        state: present
+        update_cache: yes
+
+    - name: Create app directory
+      file:
+        path: /opt/todo-app
+        state: directory
+        mode: "0755"
+
+    - name: Copy production compose file
+      copy:
+        src: files/docker-compose.prod.yml
+        dest: /opt/todo-app/docker-compose.yml
+        mode: "0644"
+
+    - name: Start todo app with Docker Compose
+      command: docker compose up -d
+      args:
+        chdir: /opt/todo-app
